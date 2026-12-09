@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EventPlanner – Organizarea evenimentelor private</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ===== ANTET ===== -->
+  <header class="antet">
+    <div class="antet-continut">
+      <h1>EventPlanner</h1>
+      <p class="subtitlu">Platformă pentru organizarea evenimentelor private</p>
+    </div>
+    <p id="salutText" class="salut"></p>
+  </header>
+
+  <!-- Zona notificărilor (se completează din JavaScript) -->
+  <div id="notificari" class="notificari"></div>
+
+  <main id="aplicatie" class="aplicatie fara-eveniment">
+
+    <!-- ===== BARA LATERALĂ: evenimente ===== -->
+    <aside class="bara-laterala">
+      <section class="card">
+        <h2>Evenimentele mele</h2>
+        <ul id="listaEvenimente" class="lista"></ul>
+        <p class="nota">Clic = selectare • Dublu clic pe denumire = redenumire</p>
+      </section>
+
+      <section class="card">
+        <h2>Eveniment nou</h2>
+        <form id="formEveniment" class="formular coloana" novalidate>
+          <div class="camp">
+            <label for="numeEveniment">Denumirea evenimentului</label>
+            <input type="text" id="numeEveniment" class="camp-obligatoriu" placeholder="Ex: Nunta Anei și a lui Paul" maxlength="60" autocomplete="off">
+          </div>
+          <div class="camp">
+            <label for="tipEveniment">Tipul evenimentului</label>
+            <select id="tipEveniment">
+              <option value="">— Alegeți tipul —</option>
+              <option value="Nuntă">Nuntă</option>
+              <option value="Botez">Botez</option>
+              <option value="Zi de naștere">Zi de naștere</option>
+              <option value="Petrecere privată">Petrecere privată</option>
+              <option value="Altele">Altele</option>
+            </select>
+          </div>
+          <div class="camp">
+            <label for="dataEveniment">Data (ZZ.LL.AAAA)</label>
+            <input type="text" id="dataEveniment" class="camp-obligatoriu" placeholder="15.10.2027" maxlength="10" autocomplete="off">
+          </div>
+          <div class="camp">
+            <label for="bugetEveniment">Buget total (lei)</label>
+            <input type="text" id="bugetEveniment" class="camp-obligatoriu" placeholder="Ex: 30000" maxlength="10" autocomplete="off">
+          </div>
+          <button type="submit" class="buton principal">Creează evenimentul</button>
+          <p id="mesajEveniment" class="mesaj-form"></p>
+          <p class="nota">Scurtătură: Alt + N</p>
+        </form>
+      </section>
+    </aside>
+
+    <!-- ===== ZONA PRINCIPALĂ ===== -->
+    <div class="zona-principala">
+
+      <!-- Antetul evenimentului selectat -->
+      <section id="antetEveniment" class="card antet-eveniment">
+        <div class="antet-eveniment-text">
+          <h2 id="titluEveniment">Niciun eveniment selectat</h2>
+          <p id="detaliiEveniment" class="detalii-eveniment"></p>
+        </div>
+        <div id="statisticiEveniment" class="statistici"></div>
+        <button type="button" id="butonRezumat" class="buton secundar">Vezi rezumatul evenimentului</button>
+      </section>
+
+      <!-- Navigarea între secțiuni -->
+      <nav id="taburi" class="taburi">
+        <button type="button" class="buton-tab activ" data-sectiune="invitati">Invitați</button>
+        <button type="button" class="buton-tab" data-sectiune="locatii">Locații</button>
+        <button type="button" class="buton-tab" data-sectiune="meniu">Meniu</button>
+        <button type="button" class="buton-tab" data-sectiune="buget">Buget</button>
+        <button type="button" class="buton-tab" data-sectiune="program">Program</button>
+      </nav>
+
+      <!-- ===== SECȚIUNEA INVITAȚI ===== -->
+      <section id="sectiune-invitati" class="card sectiune necesita-eveniment activ">
+        <h2>Gestionarea invitaților</h2>
+        <p class="avertizare-eveniment">Selectați sau creați un eveniment pentru a gestiona invitații.</p>
+        <div class="continut-sectiune">
+          <div id="statisticiInvitati" class="statistici"></div>
+          <p id="avertizareCapacitate" class="nota-stare"></p>
+
+          <form id="formInvitat" class="formular" novalidate>
+            <div class="camp">
+              <label for="numeInvitat">Nume și prenume</label>
+              <input type="text" id="numeInvitat" class="camp-obligatoriu" placeholder="Ex: Ion Popescu" maxlength="60" autocomplete="off">
+            </div>
+            <div class="camp">
+              <label for="telefonInvitat">Telefon (0XXXXXXXX)</label>
+              <input type="text" id="telefonInvitat" class="camp-obligatoriu" placeholder="069123456" maxlength="9" autocomplete="off">
+            </div>
+            <div class="camp">
+              <label for="emailInvitat">E-mail (opțional)</label>
+              <input type="text" id="emailInvitat" placeholder="nume@exemplu.com" maxlength="60" autocomplete="off">
+            </div>
+            <div class="camp camp-mic">
+              <label for="persoaneInvitat">Nr. persoane</label>
+              <input type="text" id="persoaneInvitat" class="camp-obligatoriu" value="1" maxlength="2" autocomplete="off">
+            </div>
+            <div class="camp">
+              <label for="statusInvitat">Status</label>
+              <select id="statusInvitat">
+                <option value="asteptare">În așteptare</option>
+                <option value="confirmat">Confirmat</option>
+                <option value="refuzat">Refuzat</option>
+              </select>
+            </div>
+            <button type="submit" class="buton principal">Adaugă invitatul</button>
+          </form>
+          <p id="mesajInvitat" class="mesaj-form"></p>
+
+          <div class="filtre">
+            <input type="text" id="cautareInvitat" placeholder="Caută invitat... (Ctrl + K)" autocomplete="off">
+            <select id="filtruStatus">
+              <option value="toate">Toți invitații</option>
+              <option value="asteptare">În așteptare</option>
+              <option value="confirmat">Confirmați</option>
+              <option value="refuzat">Refuzați</option>
+            </select>
+            <span id="contorInvitati" class="contor"></span>
+          </div>
+          <ul id="listaInvitati" class="lista"></ul>
+          <p id="detaliiInvitat" class="nota">Treceți cursorul peste un invitat pentru detalii. Săgeți sus/jos = navigare, Enter = confirmare.</p>
+        </div>
+      </section>
+
+      <!-- ===== SECȚIUNEA LOCAȚII ===== -->
+      <section id="sectiune-locatii" class="card sectiune">
+        <h2>Gestionarea locațiilor</h2>
+        <form id="formLocatie" class="formular" novalidate>
+          <div class="camp">
+            <label for="numeLocatie">Denumirea locației</label>
+            <input type="text" id="numeLocatie" class="camp-obligatoriu" placeholder="Ex: Restaurant La Izvor" maxlength="60" autocomplete="off">
+          </div>
+          <div class="camp">
+            <label for="adresaLocatie">Adresa</label>
+            <input type="text" id="adresaLocatie" class="camp-obligatoriu" placeholder="Ex: str. Izvorului 5, Orhei" maxlength="80" autocomplete="off">
+          </div>
+          <div class="camp camp-mic">
+            <label for="capacitateLocatie">Capacitate</label>
+            <input type="text" id="capacitateLocatie" class="camp-obligatoriu" placeholder="80" maxlength="4" autocomplete="off">
+          </div>
+          <div class="camp camp-mic">
+            <label for="pretLocatie">Preț (lei)</label>
+            <input type="text" id="pretLocatie" class="camp-obligatoriu" placeholder="7000" maxlength="10" autocomplete="off">
+          </div>
+          <button type="submit" class="buton principal">Adaugă locația</button>
+        </form>
+        <p id="mesajLocatie" class="mesaj-form"></p>
+        <ul id="listaLocatii" class="lista"></ul>
+      </section>
+
+      <!-- ===== SECȚIUNEA MENIU ===== -->
+      <section id="sectiune-meniu" class="card sectiune necesita-eveniment">
+        <h2>Gestionarea meniului</h2>
+        <p class="avertizare-eveniment">Selectați sau creați un eveniment pentru a gestiona meniul.</p>
+        <div class="continut-sectiune">
+          <form id="formMeniu" class="formular" novalidate>
+            <div class="camp">
+              <label for="numeFel">Denumirea felului</label>
+              <input type="text" id="numeFel" class="camp-obligatoriu" placeholder="Ex: Risotto cu ciuperci" maxlength="60" autocomplete="off">
+            </div>
+            <div class="camp">
+              <label for="categorieFel">Categoria</label>
+              <select id="categorieFel">
+                <option value="Aperitiv">Aperitiv</option>
+                <option value="Fel principal">Fel principal</option>
+                <option value="Desert">Desert</option>
+                <option value="Băutură">Băutură</option>
+              </select>
+            </div>
+            <div class="camp camp-mic">
+              <label for="pretFel">Preț / persoană (lei)</label>
+              <input type="text" id="pretFel" class="camp-obligatoriu" placeholder="150" maxlength="8" autocomplete="off">
+            </div>
+            <div class="camp camp-bifa">
+              <label for="vegetarFel">Vegetarian</label>
+              <input type="checkbox" id="vegetarFel">
+            </div>
+            <button type="submit" class="buton principal">Adaugă în meniu</button>
+          </form>
+          <p id="mesajMeniu" class="mesaj-form"></p>
+
+          <div class="filtre">
+            <label for="filtruCategorieMeniu">Afișează:</label>
+            <select id="filtruCategorieMeniu">
+              <option value="toate">Toate categoriile</option>
+              <option value="Aperitiv">Aperitive</option>
+              <option value="Fel principal">Feluri principale</option>
+              <option value="Desert">Deserturi</option>
+              <option value="Băutură">Băuturi</option>
+            </select>
+            <span class="nota">Dublu clic pe preț = modificare</span>
+          </div>
+          <ul id="listaMeniu" class="lista"></ul>
+          <div id="sumarMeniu" class="sumar"></div>
+        </div>
+      </section>
+
+      <!-- ===== SECȚIUNEA BUGET ===== -->
+      <section id="sectiune-buget" class="card sectiune necesita-eveniment">
+        <h2>Gestionarea bugetului</h2>
+        <p class="avertizare-eveniment">Selectați sau creați un eveniment pentru a gestiona bugetul.</p>
+        <div class="continut-sectiune">
+          <form id="formBugetTotal" class="formular" novalidate>
+            <div class="camp">
+              <label for="bugetTotal">Bugetul total al evenimentului (lei)</label>
+              <input type="text" id="bugetTotal" class="camp-obligatoriu" maxlength="10" autocomplete="off">
+            </div>
+            <button type="submit" class="buton secundar">Salvează bugetul</button>
+          </form>
+          <p id="mesajBugetTotal" class="mesaj-form"></p>
+
+          <div class="bara-progres"><div id="progresBuget" class="progres"></div></div>
+          <p id="textProgres" class="nota-stare"></p>
+          <div id="liniiBuget" class="sumar"></div>
+
+          <h3>Cheltuieli suplimentare</h3>
+          <form id="formCheltuiala" class="formular" novalidate>
+            <div class="camp">
+              <label for="descriereCheltuiala">Descriere</label>
+              <input type="text" id="descriereCheltuiala" class="camp-obligatoriu" placeholder="Ex: Decor floral" maxlength="60" autocomplete="off">
+            </div>
+            <div class="camp">
+              <label for="categorieCheltuiala">Categoria</label>
+              <select id="categorieCheltuiala">
+                <option value="Decor">Decor</option>
+                <option value="Muzică">Muzică</option>
+                <option value="Foto și video">Foto și video</option>
+                <option value="Transport">Transport</option>
+                <option value="Altele">Altele</option>
+              </select>
+            </div>
+            <div class="camp camp-mic">
+              <label for="sumaCheltuiala">Suma (lei)</label>
+              <input type="text" id="sumaCheltuiala" class="camp-obligatoriu" placeholder="2500" maxlength="10" autocomplete="off">
+            </div>
+            <button type="submit" class="buton principal">Adaugă cheltuiala</button>
+            <button type="button" id="anuleazaUltima" class="buton secundar">Anulează ultima</button>
+          </form>
+          <p id="mesajCheltuiala" class="mesaj-form"></p>
+          <p class="nota">Dublu clic pe sumă = modificare</p>
+          <ul id="listaCheltuieli" class="lista"></ul>
+        </div>
+      </section>
+
+      <!-- ===== SECȚIUNEA PROGRAM ===== -->
+      <section id="sectiune-program" class="card sectiune necesita-eveniment">
+        <h2>Programul evenimentului</h2>
+        <p class="avertizare-eveniment">Selectați sau creați un eveniment pentru a gestiona programul.</p>
+        <div class="continut-sectiune">
+          <form id="formProgram" class="formular" novalidate>
+            <div class="camp camp-mic">
+              <label for="oraProgram">Ora (HH:MM)</label>
+              <input type="text" id="oraProgram" class="camp-obligatoriu" placeholder="19:30" maxlength="5" autocomplete="off">
+            </div>
+            <div class="camp">
+              <label for="activitateProgram">Activitatea</label>
+              <input type="text" id="activitateProgram" class="camp-obligatoriu" placeholder="Ex: Cina festivă" maxlength="70" autocomplete="off">
+            </div>
+            <div class="camp">
+              <label for="responsabilProgram">Responsabil (opțional)</label>
+              <input type="text" id="responsabilProgram" placeholder="Ex: Maria" maxlength="40" autocomplete="off">
+            </div>
+            <button type="submit" class="buton principal">Adaugă în program</button>
+          </form>
+          <p id="mesajProgram" class="mesaj-form"></p>
+          <p id="sumarProgram" class="nota-stare"></p>
+          <p class="nota">Dublu clic pe activitate = modificare</p>
+          <ul id="listaProgram" class="lista"></ul>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ===== SUBSOL ===== -->
+  <footer class="subsol">
+    <p id="infoBrowser"></p>
+    <p id="infoFereastra"></p>
+    <p id="stareFereastra" class="stare-fereastra">Fereastră activă</p>
+    <p class="nota">Scurtături: Ctrl + K (căutare invitat) • Ctrl + S (salvare) • Alt + N (eveniment nou) • Esc (închide fereastra)</p>
+    <button type="button" id="butonReset" class="buton periculos">Resetează datele demonstrative</button>
+  </footer>
+
+  <button type="button" id="butonSus" class="buton-sus">Înapoi sus ↑</button>
+
+  <!-- ===== FEREASTRA MODALĂ: rezumat eveniment ===== -->
+  <div id="fundalModal" class="fundal-modal">
+    <div id="modal" class="modal">
+      <h2>Rezumatul evenimentului</h2>
+      <div id="continutRezumat"></div>
+      <button type="button" id="inchideModal" class="buton principal">Închide</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
